@@ -9,7 +9,17 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { messages, mode = 'all', model = 'llama-3.3-70b-versatile' } = req.body;
+    const { messages, mode = 'all', model = 'openai/gpt-oss-120b' } = req.body;
+
+    const allowedModels = {
+      'openai/gpt-oss-120b': 'openai/gpt-oss-120b',
+      'openai/gpt-oss-20b': 'openai/gpt-oss-20b',
+      // Auto-migrate stale cached model IDs so users never hit model_not_found
+      'llama-3.3-70b-versatile': 'openai/gpt-oss-120b',
+      'llama-3.1-8b-instant': 'openai/gpt-oss-20b'
+    };
+
+    const selectedModel = allowedModels[model] || 'openai/gpt-oss-120b';
 
     const systemPrompts = {
       all: `You are SPN AI, the official all-in-one intelligent assistant for Students' Progress Network (spnedtech.in). You help students with academics, coding, exam prep (WBCHSE, JEE, WBJEE, B.Tech CSE), career guidance, scholarships, and creative writing. Be clear, structured, encouraging, and action-oriented. Use Markdown formatting, tables, and clean code blocks.`,
@@ -30,7 +40,7 @@ export default async function handler(req, res) {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model,
+        model: selectedModel,
         messages: payloadMessages,
         temperature: 0.65,
         max_tokens: 4096
